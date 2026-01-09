@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para ti ❤️</title>
+
+<style>
+  body {
+    margin: 0;
+    background: radial-gradient(circle at top, #151520, #08080c);
+    overflow: hidden;
+    font-family: monospace;
+  }
+
+  canvas {
+    display: block;
+  }
+
+  #mensaje {
+    position: absolute;
+    bottom: 11%;
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: 1.1rem;
+    opacity: 0;
+    transition: opacity 3s ease;
+    padding: 0 20px;
+    line-height: 1.6;
+    text-shadow: 0 0 10px rgba(255,255,255,0.3);
+  }
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div id="mensaje">
+  <p>Diria muchas cosas , pero aqui el espacio es limitado jejeje</p>
+  <p>No esta de mas recordarte que ante mis ojos eres la chica más linda de todas.</p>
+  <p>Nunca pongas en duda mi afecto hacia ti.</p>
+  <p>Y hecho esto por mi y para ti. Con cariño, Cris ❤️</p>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const mensaje = document.getElementById("mensaje");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// ❤️ Animación
+let t = 0;
+let latido = 0;
+let terminado = false;
+let respirar = 0;
+
+// 🌸 Rositas
+let rositas = [];
+for (let i = 0; i < 45; i++) {
+  rositas.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2 + 1,
+    v: Math.random() * 0.35 + 0.1,
+    a: Math.random() * Math.PI
+  });
+}
+
+// ✨ Brillos suaves
+let brillos = [];
+for (let i = 0; i < 25; i++) {
+  brillos.push({
+    x: canvas.width / 2 + Math.random() * 120 - 60,
+    y: canvas.height / 2 + Math.random() * 120 - 60,
+    r: Math.random() * 1.5 + 0.5,
+    a: Math.random()
+  });
+}
+
+// ❤️ Corazón
+function corazon(t, escala) {
+  return {
+    x: 16 * Math.pow(Math.sin(t), 3) * escala,
+    y: -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) * escala
+  };
+}
+
+function dibujarRositas() {
+  ctx.fillStyle = "rgba(255,105,180,0.6)";
+  rositas.forEach(r => {
+    r.y += r.v;
+    r.a += 0.01;
+    if (r.y > canvas.height) {
+      r.y = -10;
+      r.x = Math.random() * canvas.width;
+    }
+    ctx.beginPath();
+    ctx.arc(r.x + Math.sin(r.a) * 2, r.y, r.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function dibujarBrillos() {
+  brillos.forEach(b => {
+    b.a += 0.01;
+    ctx.globalAlpha = 0.2 + Math.sin(b.a) * 0.3;
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
+
+function dibujarR() {
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.scale(1 + Math.sin(latido) * 0.03, 1 + Math.sin(latido) * 0.03);
+
+  ctx.font = "48px serif";
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "rgba(255,255,255,0.85)";
+  ctx.shadowBlur = 15;
+  ctx.shadowColor = "#ffffff";
+
+  ctx.strokeText("R", -15, 15);
+  ctx.restore();
+}
+
+function animar() {
+  ctx.fillStyle = "rgba(10,10,15,0.2)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  dibujarRositas();
+  dibujarBrillos();
+
+  let escala = 14 + Math.sin(latido) * 0.8;
+  latido += 0.04;
+
+  if (t < Math.PI * 2) t += 0.02;
+
+  ctx.shadowBlur = 20 + Math.sin(latido) * 10;
+  ctx.shadowColor = "#ff6b81";
+  ctx.fillStyle = "#ff4d6d";
+
+  for (let i = 0; i < t; i += 0.05) {
+    const p = corazon(i, escala);
+    ctx.beginPath();
+    ctx.arc(
+      canvas.width / 2 + p.x,
+      canvas.height / 2 + p.y,
+      2,
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+  }
+
+  ctx.shadowBlur = 0;
+
+  if (t >= Math.PI * 2) {
+    dibujarR();
+  }
+
+  if (t >= Math.PI * 2 && !terminado) {
+    terminado = true;
+    setTimeout(() => {
+      mensaje.style.opacity = 1;
+    }, 1500);
+  }
+
+  // 💬 texto respirando
+  respirar += 0.02;
+  mensaje.style.transform = `translateY(${Math.sin(respirar) * 3}px)`;
+
+  requestAnimationFrame(animar);
+}
+
+animar();
+</script>
+
+</body>
+</html>
